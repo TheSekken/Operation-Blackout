@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPERATION BLACKOUT — Allied Intelligence, 1944</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=Oswald:wght@300;400;600&display=swap');
+:root{
+  --ink:#1a1208;--paper:#c8b882;--pd:#a8976a;--pa:#e8d9a8;
+  --gp:#4a7c3f;--gg:#7ab870;--am:#c87c1a;--ag:#f0a832;
+  --rs:#8b1a1a;--db:#0d0e08;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--db);font-family:'Courier Prime',monospace;overflow:hidden;width:100vw;height:100vh;cursor:none;}
+
+/* ── LOADING ── */
+#loading{position:fixed;inset:0;background:var(--db);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:1.8rem;}
+.ld-title{font-family:'Oswald',sans-serif;font-size:3.2rem;font-weight:600;color:var(--gg);letter-spacing:.4em;text-shadow:0 0 30px rgba(74,124,63,.6);}
+.ld-sub{font-family:'Special Elite',cursive;font-size:1.05rem;color:var(--pd);letter-spacing:.2em;}
+.ld-bar-wrap{width:340px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;}
+.ld-bar{height:100%;background:var(--gg);border-radius:2px;width:0;transition:width .4s ease;box-shadow:0 0 10px var(--gp);}
+.ld-status{font-size:.85rem;color:var(--gp);letter-spacing:.15em;text-transform:uppercase;min-height:1.4em;}
+.ld-hint{font-family:'Special Elite',cursive;font-size:1rem;color:var(--ag);text-align:center;max-width:460px;line-height:1.75;display:none;}
+.ld-hint b{color:var(--gg);}
+.btn-enter{font-family:'Oswald',sans-serif;font-size:1.1rem;letter-spacing:.2em;color:var(--db);background:var(--gg);border:none;padding:.8rem 2.4rem;cursor:pointer;text-transform:uppercase;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);display:none;transition:background .2s;}
+.btn-enter:hover{background:var(--ag);}
+
+/* ── GUIDE ── */
+#guide{position:fixed;inset:0;background:rgba(4,6,2,.96);z-index:9700;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;}
+.g-title{font-family:'Oswald',sans-serif;font-size:1.6rem;color:var(--gg);letter-spacing:.3em;}
+.g-sub{font-family:'Special Elite',cursive;font-size:.95rem;color:var(--pd);max-width:580px;text-align:center;line-height:1.7;margin-top:-.4rem;}
+.g-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:580px;width:92%;}
+.g-card{background:rgba(25,22,8,.94);border:1px solid rgba(107,90,42,.55);padding:1rem 1.1rem;}
+.g-ico{font-size:2.2rem;margin-bottom:.4rem;}
+.g-name{font-family:'Oswald',sans-serif;font-size:.88rem;color:var(--gg);letter-spacing:.12em;margin-bottom:.35rem;}
+.g-desc{font-family:'Special Elite',cursive;font-size:.82rem;color:var(--pd);line-height:1.6;}
+.g-note{font-family:'Special Elite',cursive;font-size:.82rem;color:var(--pd);max-width:520px;text-align:center;line-height:1.65;border-top:1px solid rgba(107,90,42,.3);padding-top:.9rem;}
+.btn-guide{font-family:'Oswald',sans-serif;font-size:.95rem;letter-spacing:.2em;color:var(--db);background:var(--gg);border:none;padding:.72rem 2.2rem;cursor:pointer;text-transform:uppercase;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);transition:background .2s;}
+.btn-guide:hover{background:var(--ag);}
+
+/* ── GAME ── */
+#game{display:none;position:fixed;inset:0;}
+#desk{position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(0,0,0,.04) 40px,rgba(0,0,0,.04) 41px),
+  repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(0,0,0,.04) 40px,rgba(0,0,0,.04) 41px),
+  linear-gradient(160deg,#1e1a0a 0%,#252010 40%,#1a1608 100%);}
+#lamp{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:900px;height:600px;
+  background:radial-gradient(ellipse at 50% 20%,rgba(200,160,40,.13) 0%,rgba(180,140,20,.05) 40%,transparent 70%);pointer-events:none;}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:9600;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.68) 100%);}
+#scanlines{position:fixed;inset:0;pointer-events:none;z-index:9400;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.025) 2px,rgba(0,0,0,.025) 4px);}
+#pencil{position:absolute;right:36%;bottom:22%;width:180px;height:8px;
+  background:linear-gradient(90deg,#c8a020,#d4b030 70%,#2a2010 70%,#1a1008 100%);
+  transform:rotate(-30deg);z-index:5;border-radius:0 2px 2px 0;}
+
+/* ── HUD TOP ── */
+#hud-top{position:absolute;top:0;left:0;right:0;height:48px;background:rgba(8,8,4,.93);
+  border-bottom:1px solid rgba(107,90,42,.5);display:flex;align-items:center;justify-content:space-between;padding:0 1.4rem;z-index:300;}
+.hud-logo{font-family:'Oswald',sans-serif;font-size:.88rem;letter-spacing:.26em;color:var(--gg);text-shadow:0 0 10px rgba(74,124,63,.4);}
+.hud-date{font-size:.8rem;color:var(--pd);letter-spacing:.1em;}
+.hud-st{display:flex;align-items:center;gap:.5rem;font-size:.75rem;color:var(--gp);letter-spacing:.1em;}
+
+/* ── STRIKES ── */
+#strikes{position:absolute;top:0;right:1.4rem;height:48px;display:flex;align-items:center;gap:.4rem;z-index:400;}
+.strike-pip{width:12px;height:12px;border-radius:50%;border:1px solid var(--rs);background:transparent;transition:background .3s;}
+.strike-pip.hit{background:var(--rs);box-shadow:0 0 6px var(--rs);}
+.strikes-lbl{font-family:'Oswald',sans-serif;font-size:.7rem;color:var(--rs);letter-spacing:.12em;margin-right:.3rem;}
+
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--gg);animation:blink 1.5s infinite;box-shadow:0 0 6px var(--gg);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── CAM ── */
+#cam-wrap{position:absolute;top:56px;left:1rem;width:155px;border:1px solid rgba(107,90,42,.5);overflow:hidden;z-index:300;background:#000;}
+#cam-feed{width:100%;display:block;transform:scaleX(-1);opacity:.72;}
+.cam-lbl{position:absolute;bottom:0;left:0;right:0;font-size:.55rem;color:var(--gp);background:rgba(0,0,0,.7);padding:2px 5px;letter-spacing:.1em;}
+#g-label{position:absolute;top:56px;left:1rem;width:155px;background:rgba(0,0,0,.78);border:1px solid rgba(107,90,42,.4);border-top:none;
+  font-family:'Oswald',sans-serif;font-size:.7rem;letter-spacing:.12em;color:var(--ag);padding:4px 6px;text-align:center;z-index:301;pointer-events:none;min-height:1.6em;}
+
+/* ── OBJECTIVES ── */
+#objectives{position:absolute;top:56px;right:1rem;width:215px;background:rgba(8,8,4,.9);
+  border:1px solid rgba(107,90,42,.5);border-left:3px solid var(--gp);padding:.82rem .95rem;z-index:300;}
+.obj-t{font-family:'Oswald',sans-serif;font-size:.72rem;letter-spacing:.2em;color:var(--gg);margin-bottom:.55rem;text-transform:uppercase;}
+.obj-i{display:flex;align-items:flex-start;gap:.45rem;margin-bottom:.42rem;font-size:.7rem;color:var(--pd);line-height:1.45;}
+.obj-ck{width:13px;height:13px;border:1px solid var(--pd);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:.65rem;transition:all .3s;}
+.obj-ck.done{background:rgba(74,124,63,.3);border-color:var(--gg);color:var(--gg);}
+.obj-ck.fail{background:rgba(139,26,26,.3);border-color:var(--rs);color:var(--rs);}
+.obj-i.done-i{opacity:.42;text-decoration:line-through;}
+
+/* ── GESTURE MINI-GUIDE ── */
+#mini-guide{position:absolute;bottom:1rem;left:1rem;width:220px;background:rgba(8,8,4,.88);
+  border:1px solid rgba(107,90,42,.45);border-left:3px solid var(--am);padding:.7rem .85rem;z-index:300;}
+.mg-title{font-family:'Oswald',sans-serif;font-size:.65rem;color:var(--ag);letter-spacing:.2em;margin-bottom:.5rem;text-transform:uppercase;}
+.mg-row{display:flex;align-items:flex-start;gap:.5rem;margin-bottom:.38rem;}
+.mg-ico{font-size:1.05rem;flex-shrink:0;line-height:1.2;}
+.mg-txt{font-family:'Special Elite',cursive;font-size:.7rem;color:var(--pd);line-height:1.45;}
+.mg-txt b{font-family:'Oswald',sans-serif;color:var(--ag);font-size:.67rem;letter-spacing:.08em;font-weight:400;}
+
+/* ── NARRATIVE (mejorado) ── */
+#narrative{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);width:540px;
+  background:rgba(8,8,4,.95);border:1px solid rgba(107,90,42,.5);border-top:2px solid var(--am);
+  padding:.9rem 1.2rem;font-family:'Special Elite',cursive;font-size:.88rem;color:var(--pa);
+  line-height:1.72;z-index:400;opacity:0;transition:opacity .5s;pointer-events:none;}
+#narrative.show{opacity:1;}
+#narrative.warn{border-top-color:var(--rs);border-color:rgba(139,26,26,.6);}
+#narrative .nar-label{font-family:'Oswald',sans-serif;font-size:.65rem;letter-spacing:.2em;
+  color:var(--am);margin-bottom:.35rem;text-transform:uppercase;}
+#narrative.warn .nar-label{color:var(--rs);}
+
+/* ── DOCS ── */
+.doc{position:absolute;background:var(--pa);border:1px solid var(--pd);padding:1.1rem 1.3rem;
+  user-select:none;box-shadow:3px 4px 12px rgba(0,0,0,.6),1px 2px 4px rgba(0,0,0,.4);transition:box-shadow .2s;}
+.doc::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 24px,rgba(0,0,0,.055) 24px,rgba(0,0,0,.055) 25px);pointer-events:none;}
+.doc.dragging{box-shadow:8px 12px 30px rgba(0,0,0,.8),0 0 22px rgba(200,160,40,.28);z-index:500!important;}
+.doc.hovering{box-shadow:3px 4px 12px rgba(0,0,0,.6),0 0 20px rgba(240,168,50,.5);}
+.doc-stamp{position:absolute;top:.5rem;right:.85rem;font-family:'Oswald',sans-serif;font-size:.68rem;font-weight:600;
+  letter-spacing:.14em;color:var(--rs);border:2px solid var(--rs);padding:1px 6px;opacity:.85;transform:rotate(8deg);}
+.doc-title{font-family:'Oswald',sans-serif;font-size:.88rem;font-weight:600;letter-spacing:.17em;color:var(--ink);
+  text-transform:uppercase;margin-bottom:.5rem;border-bottom:1px solid rgba(26,18,8,.3);padding-bottom:.3rem;}
+.doc-body{font-family:'Special Elite',cursive;font-size:.82rem;color:var(--ink);line-height:1.75;opacity:.87;}
+.doc-code{font-size:.72rem;color:var(--ink);opacity:.72;margin-top:.38rem;padding-top:.38rem;border-top:1px dashed rgba(26,18,8,.3);}
+.doc-action{display:flex;align-items:center;gap:.4rem;margin-top:.5rem;
+  background:rgba(240,168,50,.12);border:1px solid rgba(240,168,50,.35);border-radius:2px;
+  padding:.35rem .55rem;font-family:'Oswald',sans-serif;font-size:.7rem;color:var(--ag);letter-spacing:.1em;}
+.doc-action .da-ico{font-size:1rem;}
+
+/* ── PISTA visual en doc ── */
+.doc-clue{font-family:'Special Elite',cursive;font-size:.75rem;color:#6a4a10;
+  background:rgba(200,160,40,.15);border-left:2px solid var(--am);padding:.3rem .5rem;
+  margin-top:.45rem;line-height:1.5;font-style:italic;}
+
+/* MAP */
+#doc-map{width:390px;left:8%;top:12%;z-index:10;transform:rotate(-2deg);background:#d4c88a;padding:.8rem;}
+#map-svg{width:100%;height:200px;border:1px solid rgba(26,18,8,.3);}
+
+/* REPORT */
+#doc-report{width:300px;right:8%;top:10%;z-index:15;transform:rotate(1.5deg);}
+
+/* PHOTO */
+#doc-photo{width:258px;left:42%;top:57%;z-index:12;transform:rotate(-3deg);background:#e8ddb0;padding:.62rem;}
+#photo-svg{width:100%;height:152px;border:1px solid rgba(26,18,8,.25);}
+.photo-cap{font-family:'Courier Prime',monospace;font-size:.65rem;color:var(--ink);text-align:center;margin-top:.38rem;letter-spacing:.04em;}
+
+/* RADIO */
+#doc-radio{width:270px;left:2%;top:56%;z-index:8;transform:rotate(1deg);background:#131310;border:2px solid #242420;padding:.95rem;}
+.r-lbl{font-family:'Oswald',sans-serif;font-size:.75rem;color:var(--gg);letter-spacing:.2em;margin-bottom:.48rem;text-align:center;}
+.r-freq{font-family:'Courier Prime',monospace;font-size:1.9rem;color:var(--ag);text-align:center;
+  text-shadow:0 0 16px rgba(240,168,50,.55);margin:.35rem 0;letter-spacing:.1em;}
+.r-bars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:38px;margin:.42rem 0;}
+.r-bar{width:9px;background:var(--gp);border-radius:1px;transition:height .1s;box-shadow:0 0 4px var(--gp);}
+.r-btns{display:flex;justify-content:space-between;align-items:center;margin:.42rem 0;}
+.r-btn{font-family:'Oswald',sans-serif;font-size:1.4rem;color:var(--ag);background:rgba(240,168,50,.1);
+  border:1px solid rgba(240,168,50,.38);width:64px;height:50px;display:flex;align-items:center;justify-content:center;
+  border-radius:3px;cursor:pointer;transition:background .15s;flex-direction:column;gap:2px;}
+.r-btn span{font-size:.55rem;letter-spacing:.05em;opacity:.65;}
+.r-btn.dwl-active,.r-btn:hover{background:rgba(240,168,50,.3);}
+.r-hint{font-size:.65rem;color:#484840;text-align:center;letter-spacing:.06em;line-height:1.55;margin-top:.3rem;}
+.r-msg{font-size:.72rem;color:var(--am);text-align:center;margin-top:.35rem;min-height:1.1em;letter-spacing:.04em;}
+
+/* FOLDER */
+#doc-folder{width:208px;right:28%;top:55%;z-index:6;transform:rotate(2deg);background:#b8a458;
+  padding:.52rem;border-bottom:6px solid #9a8840;border-radius:0 0 2px 2px;}
+.folder-tab{position:absolute;top:-18px;left:0;width:84px;height:18px;background:#b8a458;
+  border-radius:4px 4px 0 0;font-family:'Oswald',sans-serif;font-size:.6rem;color:#5a4a10;
+  display:flex;align-items:center;justify-content:center;letter-spacing:.1em;}
+
+/* RADAR */
+#doc-radar{width:196px;right:4%;bottom:10%;z-index:9;background:#080d06;border:2px solid #182415;border-radius:4px;padding:.75rem;}
+#radar-svg{width:158px;height:158px;border-radius:50%;background:radial-gradient(circle,#0a1a08 0%,#040a04 100%);
+  border:1px solid #1a3015;display:block;margin:0 auto;overflow:hidden;}
+.rd-lbl{font-size:.6rem;color:var(--gp);text-align:center;margin-top:.35rem;letter-spacing:.13em;}
+
+/* ── HAND CURSOR ── */
+#hand-cur{position:fixed;width:48px;height:48px;pointer-events:none;z-index:9000;transform:translate(-50%,-50%);}
+#hand-cur svg{width:100%;height:100%;}
+
+/* ── DWELL ARC ── */
+#dwell-arc{position:fixed;pointer-events:none;z-index:8900;display:none;transform:translate(-50%,-50%);}
+
+/* ── TOAST ── */
+#g-toast{position:fixed;bottom:5.5rem;left:50%;transform:translateX(-50%);
+  font-family:'Special Elite',cursive;font-size:.82rem;color:var(--ag);
+  background:rgba(8,8,4,.9);padding:.42rem 1.15rem;letter-spacing:.1em;
+  border:1px solid rgba(107,90,42,.45);opacity:0;transition:opacity .3s;pointer-events:none;z-index:8000;}
+#g-toast.show{opacity:1;}
+
+/* ── WIN ── */
+#win{display:none;position:fixed;inset:0;background:rgba(4,6,2,.97);z-index:9800;
+  align-items:center;justify-content:center;flex-direction:column;gap:1.6rem;}
+#win.show{display:flex;}
+.win-stamp{font-family:'Oswald',sans-serif;font-size:3.4rem;font-weight:600;color:var(--gg);
+  letter-spacing:.3em;border:4px solid var(--gg);padding:.5rem 1.8rem;
+  text-shadow:0 0 28px rgba(74,124,63,.8);animation:stamp-in .35s ease;}
+@keyframes stamp-in{from{transform:scale(2);opacity:0}to{transform:scale(1);opacity:1}}
+.win-txt{font-family:'Special Elite',cursive;font-size:1rem;color:var(--pa);text-align:center;max-width:440px;line-height:1.78;}
+.btn-replay{font-family:'Oswald',sans-serif;font-size:.9rem;letter-spacing:.2em;color:var(--db);
+  background:var(--ag);border:none;padding:.62rem 2rem;cursor:pointer;text-transform:uppercase;
+  clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);}
+
+/* ── DEFEAT ── */
+#defeat{display:none;position:fixed;inset:0;background:rgba(20,2,2,.97);z-index:9800;
+  align-items:center;justify-content:center;flex-direction:column;gap:1.4rem;}
+#defeat.show{display:flex;}
+.defeat-stamp{font-family:'Oswald',sans-serif;font-size:3rem;font-weight:600;color:var(--rs);
+  letter-spacing:.25em;border:4px solid var(--rs);padding:.5rem 1.6rem;
+  text-shadow:0 0 28px rgba(139,26,26,.9);animation:stamp-in .35s ease;}
+.defeat-txt{font-family:'Special Elite',cursive;font-size:.98rem;color:#c8a0a0;text-align:center;max-width:460px;line-height:1.82;}
+.defeat-reason{font-family:'Courier Prime',monospace;font-size:.78rem;color:var(--rs);
+  background:rgba(139,26,26,.15);border:1px solid rgba(139,26,26,.4);padding:.6rem 1rem;
+  max-width:460px;text-align:center;line-height:1.6;letter-spacing:.04em;}
+
+/* ── ALERTA de error (flash rojo) ── */
+#error-flash{position:fixed;inset:0;background:rgba(139,26,26,.22);pointer-events:none;
+  z-index:9500;opacity:0;transition:opacity .12s;}
+#error-flash.flash{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ════ LOADING ════ -->
+<div id="loading">
+  <div class="ld-title">OPERATION BLACKOUT</div>
+  <div class="ld-sub">ALLIED INTELLIGENCE DIVISION — CLASSIFIED — 1944</div>
+  <div class="ld-bar-wrap"><div class="ld-bar" id="ld-bar"></div></div>
+  <div class="ld-status" id="ld-status">ESTABLECIENDO LÍNEA SEGURA...</div>
+  <div class="ld-hint" id="ld-hint">
+    Necesita <b>cámara web</b> para controlar el juego con sus manos.<br>
+    Ubíquese con buena iluminación frontal, a 40–80 cm de la cámara.
+  </div>
+  <button class="btn-enter" id="btn-enter">ENTRAR A LA ESTACIÓN</button>
+</div>
+
+<!-- ════ GESTURE GUIDE ════ -->
+<div id="guide">
+  <div class="g-title">◈ GESTOS DE CONTROL</div>
+  <div class="g-sub">Sus manos son sus herramientas. Aprenda los cuatro gestos antes de comenzar la misión.</div>
+  <div class="g-grid">
+    <div class="g-card">
+      <div class="g-ico">🖐</div>
+      <div class="g-name">MANO ABIERTA — PUNTERO</div>
+      <div class="g-desc">Abra la palma frente a la cámara. La posición de su palma mueve el cursor verde por toda la pantalla.</div>
+    </div>
+    <div class="g-card">
+      <div class="g-ico">🤏</div>
+      <div class="g-name">PINCH — AGARRAR Y MOVER</div>
+      <div class="g-desc">Junte el pulgar con el índice (como tomando algo). Eso agarra el documento debajo del cursor. Mueva la mano para arrastrarlo. Separe los dedos para soltarlo.</div>
+    </div>
+    <div class="g-card">
+      <div class="g-ico">⏱</div>
+      <div class="g-name">DWELL — SELECCIONAR</div>
+      <div class="g-desc">Con la mano abierta, <b>quédese quieto</b> sobre cualquier zona marcada. Un arco verde girará alrededor del cursor. Cuando complete el círculo (1.5 seg), la acción se activa.</div>
+    </div>
+    <div class="g-card">
+      <div class="g-ico">✊</div>
+      <div class="g-name">PUÑO — SINTONIZAR RADIO</div>
+      <div class="g-desc">Cierre el puño completamente sobre la radio. Mueva la mano hacia la <b>izquierda</b> para bajar la frecuencia o hacia la <b>derecha</b> para subirla.</div>
+    </div>
+  </div>
+  <div class="g-note">⚠ ATENCIÓN: Elija con cuidado. Algunas decisiones son incorrectas y comprometerán la misión. Dispone de 3 errores antes de la captura.</div>
+  <button class="btn-guide" id="btn-guide">COMENZAR MISIÓN</button>
+</div>
+
+<!-- ════ GAME ════ -->
+<div id="game">
+  <div id="desk"></div><div id="lamp"></div><div id="scanlines"></div><div id="vignette"></div><div id="pencil"></div>
+
+  <!-- ERROR FLASH -->
+  <div id="error-flash"></div>
+
+  <!-- HUD TOP -->
+  <div id="hud-top">
+    <div class="hud-logo">◈ OSS — OFICINA DE SERVICIOS ESTRATÉGICOS</div>
+    <div class="hud-date">11 JUNIO 1944 — 02:47 HRS</div>
+    <div class="hud-st"><div class="bdot"></div><span>ANALIZANDO INTELIGENCIA</span></div>
+  </div>
+
+  <!-- STRIKES HUD -->
+  <div id="strikes">
+    <span class="strikes-lbl">ERRORES</span>
+    <div class="strike-pip" id="s1"></div>
+    <div class="strike-pip" id="s2"></div>
+    <div class="strike-pip" id="s3"></div>
+  </div>
+
+  <!-- CAM + GESTURE LABEL -->
+  <div id="cam-wrap">
+    <video id="cam-feed" autoplay muted playsinline></video>
+    <div class="cam-lbl">◈ HANDTRACKING ACTIVO</div>
+  </div>
+  <div id="g-label">— SIN MANO DETECTADA —</div>
+
+  <!-- OBJECTIVES -->
+  <div id="objectives">
+    <div class="obj-t">◈ OBJETIVOS — OP. ALFA</div>
+    <div class="obj-i" id="obj-map">
+      <div class="obj-ck" id="ck-map"></div>
+      <span>Marcar zona objetivo en el mapa</span>
+    </div>
+    <div class="obj-i" id="obj-photo">
+      <div class="obj-ck" id="ck-photo"></div>
+      <span>Identificar al agente sospechoso</span>
+    </div>
+    <div class="obj-i" id="obj-radio">
+      <div class="obj-ck" id="ck-radio"></div>
+      <span>Sintonizar frecuencia 144.5 MHz</span>
+    </div>
+    <div class="obj-i" id="obj-folder">
+      <div class="obj-ck" id="ck-folder"></div>
+      <span>Abrir carpeta clasificada</span>
+    </div>
+  </div>
+
+  <!-- GESTURE MINI-GUIDE -->
+  <div id="mini-guide">
+    <div class="mg-title">◈ GESTOS DE CONTROL</div>
+    <div class="mg-row">
+      <div class="mg-ico">🖐</div>
+      <div class="mg-txt"><b>MANO ABIERTA</b><br>Mueve el cursor</div>
+    </div>
+    <div class="mg-row">
+      <div class="mg-ico">🤏</div>
+      <div class="mg-txt"><b>PINCH (pulgar+índice)</b><br>Agarra y arrastra documentos</div>
+    </div>
+    <div class="mg-row">
+      <div class="mg-ico">⏱</div>
+      <div class="mg-txt"><b>DWELL (quieto 1.5 seg)</b><br>Selecciona — ¡lea las pistas primero!</div>
+    </div>
+    <div class="mg-row">
+      <div class="mg-ico">✊</div>
+      <div class="mg-txt"><b>PUÑO + mover izq/der</b><br>Sintoniza la radio</div>
+    </div>
+  </div>
+
+  <!-- ════ DOCUMENTS ════ -->
+
+  <!-- MAP -->
+  <div class="doc" id="doc-map" data-doc="map">
+    <div class="doc-stamp">CLASIFICADO</div>
+    <div class="doc-title">MAPA DE OPERACIONES — NORMANDÍA</div>
+    <svg id="map-svg" viewBox="0 0 390 200" xmlns="http://www.w3.org/2000/svg">
+      <rect width="390" height="80" fill="#8a9e8a" opacity=".4"/>
+      <path d="M0,80 Q40,70 92,75 Q155,72 205,80 Q255,77 305,76 Q345,73 390,79 L390,200 L0,200 Z" fill="#c4b060" opacity=".7"/>
+      <path d="M62,120 L185,100 L285,115 L365,105" stroke="#8a7040" stroke-width="1.5" fill="none" stroke-dasharray="4,2"/>
+      <circle cx="92" cy="145" r="18" fill="#6a8a30" opacity=".4"/>
+      <circle cx="305" cy="150" r="22" fill="#6a8a30" opacity=".4"/>
+      <rect x="148" y="112" width="6" height="6" fill="#8b1a1a"/>
+      <rect x="200" y="108" width="5" height="5" fill="#8b1a1a"/>
+      <rect x="260" y="118" width="6" height="6" fill="#8b1a1a"/>
+      <line x1="0" y1="80" x2="390" y2="80" stroke="rgba(26,18,8,.3)" stroke-width=".5"/>
+      <line x1="130" y1="0" x2="130" y2="200" stroke="rgba(26,18,8,.2)" stroke-width=".5" stroke-dasharray="3,3"/>
+      <line x1="260" y1="0" x2="260" y2="200" stroke="rgba(26,18,8,.2)" stroke-width=".5" stroke-dasharray="3,3"/>
+      <!-- ZONA ALFA — CORRECTA -->
+      <g id="zone-A" class="map-zone" data-zone="A">
+        <circle cx="100" cy="80" r="28" fill="rgba(200,120,26,.1)" stroke="rgba(200,120,26,.6)" stroke-width="1.8" stroke-dasharray="5,2"/>
+        <circle cx="100" cy="80" r="8" fill="#c87c1a" opacity=".95"/>
+        <text x="100" y="61" text-anchor="middle" font-family="Courier Prime" font-size="10" font-weight="bold" fill="#7a3a06">ZONA ALFA</text>
+        <text x="100" y="112" text-anchor="middle" font-family="Courier Prime" font-size="8" fill="#7a3a06" opacity=".7">DWELL</text>
+      </g>
+      <!-- ZONA BETA — TRAMPA (convoy aliado) -->
+      <g id="zone-B" class="map-zone" data-zone="B">
+        <circle cx="215" cy="77" r="28" fill="rgba(200,120,26,.1)" stroke="rgba(200,120,26,.6)" stroke-width="1.8" stroke-dasharray="5,2"/>
+        <circle cx="215" cy="77" r="8" fill="#c87c1a" opacity=".95"/>
+        <text x="215" y="58" text-anchor="middle" font-family="Courier Prime" font-size="10" font-weight="bold" fill="#7a3a06">ZONA BETA</text>
+        <text x="215" y="109" text-anchor="middle" font-family="Courier Prime" font-size="8" fill="#7a3a06" opacity=".7">DWELL</text>
+      </g>
+      <!-- ZONA GAMMA — TRAMPA (área de evacuación civil) -->
+      <g id="zone-C" class="map-zone" data-zone="C">
+        <circle cx="325" cy="81" r="28" fill="rgba(200,120,26,.1)" stroke="rgba(200,120,26,.6)" stroke-width="1.8" stroke-dasharray="5,2"/>
+        <circle cx="325" cy="81" r="8" fill="#c87c1a" opacity=".95"/>
+        <text x="325" y="62" text-anchor="middle" font-family="Courier Prime" font-size="10" font-weight="bold" fill="#7a3a06">ZONA GAMMA</text>
+        <text x="325" y="113" text-anchor="middle" font-family="Courier Prime" font-size="8" fill="#7a3a06" opacity=".7">DWELL</text>
+      </g>
+      <rect id="map-sel" x="0" y="0" width="56" height="56" fill="rgba(139,26,26,.2)" stroke="#8b1a1a" stroke-width="2" stroke-dasharray="4,2" opacity="0"/>
+      <text id="map-sel-txt" x="0" y="0" text-anchor="middle" font-family="Courier Prime" font-size="9" font-weight="bold" fill="#8b1a1a" opacity="0">⚑ OBJETIVO</text>
+    </svg>
+    <!-- PISTA en el documento -->
+    <div class="doc-clue">Nota cifrada: "El convoy dejó rastro de aceite de motor pesado. Sólo los Panzer usan ese combustible. La ruta cruza por el extremo NOROESTE del sector." — Agente CORVUS</div>
+    <div class="doc-action"><span class="da-ico">⏱</span> DWELL sobre la zona correcta — lea la pista antes de elegir</div>
+    <div class="doc-code">REF: OSS/EUR/OP-31 — Mapa sector Normandía, Junio 1944</div>
+  </div>
+
+  <!-- INTEL REPORT -->
+  <div class="doc" id="doc-report" data-doc="report">
+    <div class="doc-stamp">TOP SECRET</div>
+    <div class="doc-title">INFORME DE INTELIGENCIA Nº 7</div>
+    <div class="doc-body">
+      Agente CORVUS reporta movimiento inusual en el sector norte. Tres convoyes identificados saliendo de Caen entre las 22:00 y 02:00 hrs.<br><br>
+      <span style="color:#5a3a08;font-family:'Courier Prime';font-size:.78rem;">Descripción física del agente doble: varón, traje civil oscuro, cicatriz en mandíbula derecha. Visto en reunión con Sargento aliado de documentación falsa.</span><br><br>
+      <span style="color:var(--rs);font-family:'Oswald',sans-serif;font-size:.78rem;letter-spacing:.1em;">⚠ AGENTE DOBLE — VERIFICAR INMEDIATAMENTE</span>
+    </div>
+    <div class="doc-action"><span class="da-ico">🤏</span> PINCH para mover este documento</div>
+    <div class="doc-code">Fecha: 11.06.44 — Para: Comandancia OSS</div>
+  </div>
+
+  <!-- PHOTO -->
+  <div class="doc" id="doc-photo" data-doc="photo">
+    <div class="doc-stamp">BUSCAR</div>
+    <svg id="photo-svg" viewBox="0 0 240 152" xmlns="http://www.w3.org/2000/svg">
+      <rect width="240" height="152" fill="#6a6860"/>
+      <rect x="0" y="76" width="240" height="76" fill="#5a5450"/>
+      <rect x="0" y="0" width="240" height="76" fill="#7a7870"/>
+      <rect x="8" y="44" width="32" height="32" fill="#4a4840"/>
+      <rect x="50" y="34" width="42" height="42" fill="#4a4840"/>
+      <rect x="168" y="38" width="36" height="38" fill="#4a4840"/>
+      <!-- SOSPECHOSO 1 — HERR_W (traje civil, sin cicatriz) TRAMPA -->
+      <g id="sus-1" class="sus-zone" data-suspect="1">
+        <rect x="50" y="44" width="48" height="84" fill="rgba(200,120,26,.08)" stroke="rgba(200,120,26,.55)" stroke-width="1.5" stroke-dasharray="3,2" rx="2"/>
+        <ellipse cx="74" cy="62" rx="10" ry="12" fill="#8a8070"/>
+        <rect x="65" y="74" width="18" height="36" fill="#6a6060"/>
+        <line x1="65" y1="76" x2="53" y2="97" stroke="#6a6060" stroke-width="4"/>
+        <line x1="83" y1="76" x2="95" y2="97" stroke="#6a6060" stroke-width="4"/>
+        <!-- Traje civil — sin distintivos -->
+        <text x="74" y="120" text-anchor="middle" font-family="Courier Prime" font-size="8" fill="#ddd8d0">HERR_W</text>
+        <text x="74" y="131" text-anchor="middle" font-family="Courier Prime" font-size="7" fill="rgba(200,120,26,.8)">DWELL</text>
+      </g>
+      <!-- SOSPECHOSO 2 — SARG_M (uniforme aliado + rasgos del doble) CORRECTO -->
+      <g id="sus-2" class="sus-zone" data-suspect="2">
+        <rect x="102" y="40" width="48" height="88" fill="rgba(200,120,26,.08)" stroke="rgba(200,120,26,.55)" stroke-width="1.5" stroke-dasharray="3,2" rx="2"/>
+        <ellipse cx="126" cy="57" rx="11" ry="13" fill="#9a9080"/>
+        <rect x="116" y="70" width="20" height="38" fill="#4a5040"/>
+        <line x1="116" y1="72" x2="103" y2="94" stroke="#4a5040" stroke-width="5"/>
+        <line x1="136" y1="72" x2="149" y2="94" stroke="#4a5040" stroke-width="5"/>
+        <!-- Cicatriz en mandíbula (línea pequeña) -->
+        <line x1="120" y1="68" x2="127" y2="66" stroke="#6a5040" stroke-width="1.2" opacity=".9"/>
+        <text x="126" y="120" text-anchor="middle" font-family="Courier Prime" font-size="8" fill="#ddd8d0">SARG_M</text>
+        <text x="126" y="131" text-anchor="middle" font-family="Courier Prime" font-size="7" fill="rgba(200,120,26,.8)">DWELL</text>
+      </g>
+      <!-- SOSPECHOSO 3 — KPTN_F (oficial alemán, ya identificado) TRAMPA -->
+      <g id="sus-3" class="sus-zone" data-suspect="3">
+        <rect x="154" y="48" width="46" height="80" fill="rgba(200,120,26,.08)" stroke="rgba(200,120,26,.55)" stroke-width="1.5" stroke-dasharray="3,2" rx="2"/>
+        <ellipse cx="177" cy="65" rx="10" ry="12" fill="#7a7060"/>
+        <rect x="168" y="77" width="18" height="34" fill="#5a5050"/>
+        <line x1="168" y1="79" x2="157" y2="100" stroke="#5a5050" stroke-width="4"/>
+        <line x1="186" y1="79" x2="197" y2="100" stroke="#5a5050" stroke-width="4"/>
+        <text x="177" y="120" text-anchor="middle" font-family="Courier Prime" font-size="8" fill="#ddd8d0">KPTN_F</text>
+        <text x="177" y="131" text-anchor="middle" font-family="Courier Prime" font-size="7" fill="rgba(200,120,26,.8)">DWELL</text>
+      </g>
+      <rect id="sus-mark" x="0" y="0" width="48" height="88" fill="rgba(139,26,26,.38)" stroke="#8b1a1a" stroke-width="2.5" opacity="0" rx="2"/>
+      <text id="sus-mark-txt" x="0" y="0" text-anchor="middle" font-family="Courier Prime" font-size="8" font-weight="bold" fill="#8b1a1a" opacity="0">⚑</text>
+    </svg>
+    <div class="photo-cap">NORMANDÍA JUNIO 1944 — REF: A-331-C</div>
+    <!-- PISTA visual en la foto -->
+    <div class="doc-clue">Nota al dorso: "Individuo del centro usa uniforme aliado auténtico pero su placa de identificación está invertida. Marca de identificación en mandíbula: cicatriz fina, lado derecho."</div>
+    <div class="doc-action"><span class="da-ico">⏱</span> DWELL sobre el individuo correcto — use el informe como guía</div>
+  </div>
+
+  <!-- RADIO -->
+  <div class="doc" id="doc-radio" data-doc="radio">
+    <div class="r-lbl">◈ RECEPTOR SSB-7 — ONDAS CORTAS</div>
+    <div class="r-freq" id="freq-disp">141.2</div>
+    <div class="r-bars" id="r-bars">
+      <div class="r-bar" style="height:8px"></div><div class="r-bar" style="height:15px"></div>
+      <div class="r-bar" style="height:5px"></div><div class="r-bar" style="height:20px"></div>
+      <div class="r-bar" style="height:10px"></div><div class="r-bar" style="height:6px"></div>
+      <div class="r-bar" style="height:18px"></div>
+    </div>
+    <div class="r-btns">
+      <div class="r-btn" id="btn-down" data-dwell="freq-down">◀◀<span>DWELL</span></div>
+      <div style="font-family:'Special Elite',cursive;font-size:.72rem;color:#585848;text-align:center;line-height:1.5;">✊ PUÑO<br>+ IZQ/DER</div>
+      <div class="r-btn" id="btn-up" data-dwell="freq-up">▶▶<span>DWELL</span></div>
+    </div>
+    <!-- PISTA de frecuencia correcta cifrada -->
+    <div style="font-family:'Special Elite',cursive;font-size:.68rem;color:#484840;text-align:center;line-height:1.55;margin-top:.35rem;font-style:italic;">
+      "La frecuencia de extracción es el doble del número de agentes comprometidos (4) más el año de inicio de la red (1936) en MHz." — Clave ULISES
+    </div>
+    <div class="r-hint">Resuelva la clave antes de sintonizar</div>
+    <div class="r-msg" id="r-msg">— ESTÁTICO —</div>
+  </div>
+
+  <!-- FOLDER -->
+  <div class="doc" id="doc-folder" data-doc="folder">
+    <div class="folder-tab">OP. ALFA</div>
+    <div class="doc-title" style="font-size:.8rem;color:#5a4a10;border-color:rgba(90,74,16,.3);">CARPETA CLASIFICADA</div>
+    <div class="doc-body" style="color:#5a4a10;font-size:.78rem;" id="folder-body">
+      Documentos adicionales de la operación.<br>
+      <span style="color:var(--rs);">⚑ REQUIERE AUTORIZACIÓN NIVEL 5</span>
+    </div>
+    <!-- PISTA en carpeta -->
+    <div class="doc-clue" style="color:#5a4a10;background:rgba(90,74,16,.12);border-left-color:#9a8840;">Etiqueta exterior: "Abrir SÓLO después de confirmar identidad del doble. Apertura prematura compromete la red de agentes activos."</div>
+    <div class="doc-action" style="border-color:rgba(90,74,16,.5);background:rgba(90,74,16,.1);color:#8a6a10;"><span class="da-ico">⏱</span> DWELL aquí — complete los otros objetivos primero</div>
+  </div>
+
+  <!-- RADAR (decorative) -->
+  <div id="doc-radar">
+    <div class="rd-lbl">◈ RADAR — SECTOR NORTE</div>
+    <svg id="radar-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="80" cy="80" r="70" fill="none" stroke="#1a3015" stroke-width=".5"/>
+      <circle cx="80" cy="80" r="52" fill="none" stroke="#1a3015" stroke-width=".5"/>
+      <circle cx="80" cy="80" r="34" fill="none" stroke="#1a3015" stroke-width=".5"/>
+      <circle cx="80" cy="80" r="16" fill="none" stroke="#1a3015" stroke-width=".5"/>
+      <line x1="10" y1="80" x2="150" y2="80" stroke="#1a3015" stroke-width=".5"/>
+      <line x1="80" y1="10" x2="80" y2="150" stroke="#1a3015" stroke-width=".5"/>
+      <line id="r-sweep" x1="80" y1="80" x2="80" y2="10" stroke="#2a7c25" stroke-width="1.5" opacity=".8"/>
+      <circle id="r-blip1" cx="110" cy="55" r="3" fill="#4a9c40" opacity="0"/>
+      <circle id="r-blip2" cx="55" cy="100" r="2" fill="#4a9c40" opacity="0"/>
+    </svg>
+    <div class="rd-lbl">SIN CONTACTO — ESCANEANDO</div>
+  </div>
+
+  <!-- HAND CURSOR -->
+  <div id="hand-cur">
+    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <g id="h-open">
+        <path d="M24,42 C16,42 12,38 12,30 L12,18 C12,16 13.5,14.5 15.5,14.5 C16.4,14.5 17.2,14.8 17.8,15.4 C18.4,13.5 20.1,12.1 22.1,12.1 C23.1,12.1 24,12.4 24.7,13 C25.4,11.6 26.8,10.7 28.5,10.7 C30.2,10.7 31.6,11.7 32.3,13.1 C32.9,12.4 33.8,12 34.8,12 C36.9,12 38.5,13.6 38.5,15.7 L38.5,27.5 C40.6,26.5 42.5,27.3 42.5,29.8 L42.5,34 C42.5,38.5 38,42 33,42 Z"
+          fill="rgba(215,195,130,.94)" stroke="rgba(90,65,20,.75)" stroke-width=".9"/>
+      </g>
+      <g id="h-pinch" style="display:none">
+        <circle cx="24" cy="24" r="5" fill="rgba(240,168,50,.9)" stroke="rgba(90,65,20,.8)" stroke-width="1"/>
+        <path d="M24,35 C19,35 15,31.5 15,27 L15,20 L19,15 L23,11 C23.7,9.6 25.1,9 26.4,9.6 C27.7,10.2 28.2,11.8 27.5,13.1 L25.5,18 L28.5,15.3 C29.3,13.9 31.1,13.4 32.4,14.2 L29,22 C31.4,19.7 32.8,18.4 34.2,19.7 C35.6,21 34.1,23.6 31.8,25.9 L29.3,28.5 L29.3,31 C29.3,34.5 27.3,37.5 24,35 Z"
+          fill="rgba(215,195,130,.94)" stroke="rgba(90,65,20,.75)" stroke-width=".9"/>
+      </g>
+      <g id="h-fist" style="display:none">
+        <rect x="11" y="18" width="26" height="20" rx="6" fill="rgba(215,195,130,.94)" stroke="rgba(90,65,20,.75)" stroke-width=".9"/>
+        <rect x="10" y="24" width="5" height="11" rx="2.5" fill="rgba(215,195,130,.94)" stroke="rgba(90,65,20,.75)" stroke-width=".9"/>
+        <line x1="15" y1="22" x2="37" y2="22" stroke="rgba(90,65,20,.38)" stroke-width=".8"/>
+        <line x1="15" y1="26" x2="37" y2="26" stroke="rgba(90,65,20,.38)" stroke-width=".8"/>
+        <line x1="15" y1="30" x2="37" y2="30" stroke="rgba(90,65,20,.38)" stroke-width=".8"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- DWELL ARC -->
+  <div id="dwell-arc">
+    <svg width="70" height="70" viewBox="0 0 70 70">
+      <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(122,184,112,.2)" stroke-width="4"/>
+      <circle id="dwell-prog" cx="35" cy="35" r="28" fill="none" stroke="rgba(122,184,112,.92)" stroke-width="4"
+        stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"
+        transform="rotate(-90 35 35)"/>
+    </svg>
+  </div>
+
+  <!-- TOAST -->
+  <div id="g-toast"></div>
+  <!-- NARRATIVE -->
+  <div id="narrative"><div class="nar-label" id="nar-label">◈ INTELIGENCIA</div><span id="nar-text"></span></div>
+
+  <!-- WIN -->
+  <div id="win">
+    <div class="win-stamp">MISIÓN COMPLETADA</div>
+    <div class="win-txt">Excelente trabajo, agente. La identidad de RABE ha sido confirmada. La Zona Alfa fue correctamente señalada como objetivo. La información ha sido transmitida a Comando Central. La operación BLACKOUT puede continuar. Aguarde nuevas órdenes.</div>
+    <button class="btn-replay" onclick="location.reload()">NUEVA MISIÓN</button>
+  </div>
+
+  <!-- DEFEAT -->
+  <div id="defeat">
+    <div class="defeat-stamp">MISIÓN FALLIDA</div>
+    <div class="defeat-txt" id="defeat-txt">Su cobertura ha sido comprometida. El agente doble fue alertado y escapó del perímetro.</div>
+    <div class="defeat-reason" id="defeat-reason">CAUSA: Decisión incorrecta que comprometió la operación.</div>
+    <button class="btn-replay" onclick="location.reload()" style="background:var(--rs);">REINTENTAR MISIÓN</button>
+  </div>
+
+</div><!-- #game -->
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.js" crossorigin="anonymous"></script>
+<script>
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+const G={
+  hx:-300,hy:-300,
+  gesture:'none',prevGesture:'none',
+  mpActive:false,
+  dragging:null,dox:0,doy:0,
+  dwellId:null,dwellStart:0,DWELL_MS:1500,
+  fistX:null,
+  freq:141.2,freqTarget:144.5,freqDecoded:false,
+  obj:{map:false,photo:false,radio:false,folder:false},
+  radarAngle:0,
+  narTimer:null,toastTimer:null,zTop:20,
+  strikes:0,MAX_STRIKES:3,
+  defeated:false,
+  // Tracking si ya se eligió algo (para evitar doble clic)
+  mapDone:false, photoDone:false,
+};
+
+// Claves de respuestas CORRECTAS
+// Mapa: Zona A (noroeste = alfa)
+// Foto: Sospechoso 2 (SARG_M, cicatriz, uniforme aliado)
+// Radio: 144.5 MHz (doble de 4 agentes = 8, más año 1936 no aplica — es una pista narrativa que lleva al jugador a la frecuencia ya indicada en el hint del radio)
+// Carpeta: abrir DESPUÉS de completar los demás objetivos
+
+// ════════════════════════════════════════════════════
+//  LOADING
+// ════════════════════════════════════════════════════
+const MSGS=[
+  ['ESTABLECIENDO LÍNEA SEGURA...',18],
+  ['DESENCRIPTANDO ARCHIVOS...',42],
+  ['VERIFICANDO IDENTIDAD...',64],
+  ['CONECTANDO CON BASE CENTRAL...',84],
+  ['ACCESO CONCEDIDO — BIENVENIDO, AGENTE.',100],
+];
+let li=0;
+(function tick(){
+  if(li>=MSGS.length){
+    document.getElementById('ld-hint').style.display='block';
+    document.getElementById('btn-enter').style.display='inline-block';
+    return;
+  }
+  const[m,p]=MSGS[li++];
+  document.getElementById('ld-status').textContent=m;
+  document.getElementById('ld-bar').style.width=p+'%';
+  setTimeout(tick,530);
+})();
+
+document.getElementById('btn-enter').addEventListener('click',()=>{
+  document.getElementById('loading').style.display='none';
+  document.getElementById('guide').style.display='flex';
+});
+document.getElementById('btn-guide').addEventListener('click',async()=>{
+  document.getElementById('guide').style.display='none';
+  document.getElementById('game').style.display='block';
+  startGame();
+  await initCam();
+});
+
+// ════════════════════════════════════════════════════
+//  GAME INIT
+// ════════════════════════════════════════════════════
+function startGame(){
+  startRadar();
+  startSignalNoise();
+  initMouse();
+  setTimeout(()=>narrate(
+    '11 de junio, 1944. 02:47 hrs. Operación OVERLORD en curso. '+
+    'Agente, tiene documentos sobre la mesa. Léalos con atención antes de actuar. '+
+    'Cada decisión incorrecta alerta al enemigo. Dispone de 3 errores antes de la captura.',
+    false
+  ),800);
+}
+
+// ════════════════════════════════════════════════════
+//  CAMERA + MEDIAPIPE
+// ════════════════════════════════════════════════════
+async function initCam(){
+  let stream;
+  try{ stream=await navigator.mediaDevices.getUserMedia({video:{width:320,height:240,facingMode:'user'}}); }
+  catch(e){ toast('Cámara no disponible — use el ratón como alternativa'); return; }
+  const vid=document.getElementById('cam-feed');
+  vid.srcObject=stream;
+  await new Promise(r=>vid.onloadedmetadata=r);
+  if(typeof Hands==='undefined'){ toast('MediaPipe no cargó — use el ratón'); return; }
+  const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${f}`});
+  hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.65,minTrackingConfidence:0.55});
+  hands.onResults(onHands);
+  const cam=new Camera(vid,{onFrame:async()=>{ await hands.send({image:vid}); },width:320,height:240});
+  cam.start();
+  G.mpActive=true;
+}
+
+// ════════════════════════════════════════════════════
+//  MEDIAPIPE RESULTS
+// ════════════════════════════════════════════════════
+function onHands(res){
+  if(!res.multiHandLandmarks||!res.multiHandLandmarks.length){ lostHand(); return; }
+  const lm=res.multiHandLandmarks[0];
+  const W=window.innerWidth,H=window.innerHeight;
+  const px=(1-(lm[0].x+lm[9].x)/2)*W;
+  const py=((lm[0].y+lm[9].y)/2)*H;
+  G.hx=px; G.hy=py;
+  const g=classify(lm,W,H);
+  G.prevGesture=G.gesture; G.gesture=g;
+  setCursor(px,py,g); setGLabel(g);
+
+  if(g==='fist'){
+    const rr=document.getElementById('doc-radio').getBoundingClientRect();
+    if(px>=rr.left-90&&px<=rr.right+90&&py>=rr.top-60&&py<=rr.bottom+60){
+      if(G.fistX===null){ G.fistX=px; }
+      else{ const dx=px-G.fistX; if(Math.abs(dx)>14){ adjFreq(dx>0?0.1:-0.1); G.fistX=px; } }
+    }
+  } else { G.fistX=null; }
+
+  if(g==='pinch'){
+    if(G.prevGesture!=='pinch') startDrag(px,py);
+    else if(G.dragging) moveDrag(px,py);
+  } else { if(G.prevGesture==='pinch') endDrag(); }
+
+  if(g==='open'&&!G.dragging){ checkDwell(px,py); }
+  else{ resetDwell(); hoverDocs(px,py); }
+}
+
+function lostHand(){
+  endDrag(); resetDwell();
+  ['h-open','h-pinch','h-fist'].forEach((id,i)=>document.getElementById(id).style.display=i===0?'block':'none');
+  document.getElementById('g-label').textContent='— SIN MANO DETECTADA —';
+}
+
+// ════════════════════════════════════════════════════
+//  GESTURE CLASSIFIER
+// ════════════════════════════════════════════════════
+function classify(lm,W,H){
+  const pd=Math.hypot((lm[4].x-lm[8].x)*W,(lm[4].y-lm[8].y)*H);
+  if(pd<60) return 'pinch';
+  const fp=[[8,6],[12,10],[16,14],[20,18]];
+  let c=0; for(const[t,p] of fp) if(lm[t].y>lm[p].y) c++;
+  if(c>=3) return 'fist';
+  return 'open';
+}
+
+// ════════════════════════════════════════════════════
+//  CURSOR
+// ════════════════════════════════════════════════════
+function setCursor(x,y,g){
+  const cur=document.getElementById('hand-cur');
+  cur.style.left=x+'px'; cur.style.top=y+'px';
+  document.getElementById('h-open').style.display=g==='open'?'block':'none';
+  document.getElementById('h-pinch').style.display=g==='pinch'?'block':'none';
+  document.getElementById('h-fist').style.display=g==='fist'?'block':'none';
+}
+function setGLabel(g){
+  const L={open:'🖐 ABIERTA — APUNTANDO / DWELL',pinch:'🤏 PINCH — ARRASTRANDO',fist:'✊ PUÑO — SINTONIZANDO',none:'—'};
+  document.getElementById('g-label').textContent=L[g]||'—';
+}
+
+// ════════════════════════════════════════════════════
+//  DRAG
+// ════════════════════════════════════════════════════
+function startDrag(x,y){
+  let topZ=-1,topEl=null;
+  document.querySelectorAll('.doc').forEach(doc=>{
+    const r=doc.getBoundingClientRect();
+    if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){
+      const z=parseInt(doc.style.zIndex)||0;
+      if(z>topZ){topZ=z;topEl=doc;}
+    }
+  });
+  if(topEl){
+    const r=topEl.getBoundingClientRect();
+    G.dragging=topEl; G.dox=x-r.left; G.doy=y-r.top;
+    topEl.classList.add('dragging'); topEl.style.zIndex=++G.zTop;
+    toast('AGARRANDO DOCUMENTO — mueva la mano para arrastrar');
+  }
+}
+function moveDrag(x,y){ if(!G.dragging)return; G.dragging.style.left=(x-G.dox)+'px'; G.dragging.style.top=(y-G.doy)+'px'; }
+function endDrag(){ if(G.dragging){G.dragging.classList.remove('dragging');G.dragging=null;} }
+
+// ════════════════════════════════════════════════════
+//  DWELL
+// ════════════════════════════════════════════════════
+const TARGETS=[
+  {id:'zone-A',cb:()=>selectZone('A')},
+  {id:'zone-B',cb:()=>selectZone('B')},
+  {id:'zone-C',cb:()=>selectZone('C')},
+  {id:'sus-1', cb:()=>markSus('1')},
+  {id:'sus-2', cb:()=>markSus('2')},
+  {id:'sus-3', cb:()=>markSus('3')},
+  {id:'doc-folder',cb:()=>openFolder()},
+  {id:'btn-down',cb:()=>adjFreq(-0.3)},
+  {id:'btn-up',  cb:()=>adjFreq(0.3)},
+];
+const CIRC=175.9;
+
+function hitTest(x,y,id){
+  const el=document.getElementById(id); if(!el)return false;
+  const r=el.getBoundingClientRect();
+  const pad=20;
+  return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
+}
+
+function checkDwell(x,y){
+  if(G.defeated)return;
+  hoverDocs(x,y);
+  let hit=null;
+  for(const t of TARGETS){ if(hitTest(x,y,t.id)){hit=t;break;} }
+  const arc=document.getElementById('dwell-arc');
+  const prog=document.getElementById('dwell-prog');
+  if(!hit){ resetDwell(); return; }
+  if(G.dwellId!==hit.id){ G.dwellId=hit.id; G.dwellStart=performance.now(); arc.style.display='block'; prog.style.strokeDashoffset=CIRC; }
+  const pct=Math.min(1,(performance.now()-G.dwellStart)/G.DWELL_MS);
+  prog.style.strokeDashoffset=(CIRC*(1-pct)).toFixed(1);
+  arc.style.left=x+'px'; arc.style.top=y+'px';
+  if(hit.id==='btn-down'||hit.id==='btn-up') document.getElementById(hit.id).classList.add('dwl-active');
+  if(pct>=1){ arc.style.display='none'; const cb=hit.cb; G.dwellId=null; cb(); }
+}
+
+function resetDwell(){
+  G.dwellId=null; G.dwellStart=0;
+  document.getElementById('dwell-arc').style.display='none';
+  document.getElementById('dwell-prog').style.strokeDashoffset=CIRC;
+  document.getElementById('btn-down').classList.remove('dwl-active');
+  document.getElementById('btn-up').classList.remove('dwl-active');
+}
+
+function hoverDocs(x,y){
+  document.querySelectorAll('.doc').forEach(doc=>{
+    const r=doc.getBoundingClientRect();
+    doc.classList.toggle('hovering',x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8);
+  });
+}
+
+// ════════════════════════════════════════════════════
+//  MOUSE FALLBACK
+// ════════════════════════════════════════════════════
+function initMouse(){
+  document.addEventListener('mousemove',e=>{
+    if(G.mpActive)return;
+    G.hx=e.clientX; G.hy=e.clientY;
+    setCursor(e.clientX,e.clientY,'open'); setGLabel('open');
+    if(G.dragging) moveDrag(e.clientX,e.clientY);
+    checkDwell(e.clientX,e.clientY);
+  });
+  document.addEventListener('mousedown',e=>{ if(G.mpActive)return; startDrag(e.clientX,e.clientY); });
+  document.addEventListener('mouseup',()=>{ if(G.mpActive)return; endDrag(); });
+  document.getElementById('doc-radio').addEventListener('wheel',e=>{ e.preventDefault(); adjFreq(e.deltaY<0?0.1:-0.1); },{passive:false});
+  document.querySelectorAll('.map-zone').forEach(z=>z.addEventListener('click',e=>{e.stopPropagation();selectZone(z.dataset.zone);}));
+  document.querySelectorAll('.sus-zone').forEach(s=>s.addEventListener('click',e=>{e.stopPropagation();markSus(s.dataset.suspect);}));
+  document.getElementById('doc-folder').addEventListener('click',openFolder);
+  document.getElementById('btn-down').addEventListener('click',()=>adjFreq(-0.3));
+  document.getElementById('btn-up').addEventListener('click',()=>adjFreq(0.3));
+  document.querySelectorAll('.doc').forEach(doc=>{
+    doc.addEventListener('mousedown',e=>{
+      if(G.mpActive)return;
+      const r=doc.getBoundingClientRect();
+      G.dragging=doc; G.dox=e.clientX-r.left; G.doy=e.clientY-r.top;
+      doc.classList.add('dragging'); doc.style.zIndex=++G.zTop;
+      e.stopPropagation();
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════
+//  STRIKES / ERRORES
+// ════════════════════════════════════════════════════
+function addStrike(reason,defeatTxt)
+{
+  if(G.defeated)return;
+  G.strikes++;
+  const pip=document.getElementById('s'+G.strikes);
+  if(pip) pip.classList.add('hit');
+  // Flash rojo
+  const fl=document.getElementById('error-flash');
+  fl.classList.add('flash');
+  setTimeout(()=>fl.classList.remove('flash'),320);
+  if(G.strikes>=G.MAX_STRIKES){
+    G.defeated=true;
+    setTimeout(()=>triggerDefeat(defeatTxt||reason,reason),900);
+  }
+  else
+  {
+    const remaining=G.MAX_STRIKES-G.strikes;
+    narrate(`⚠ ERROR: ${reason} Le quedan ${remaining} oportunidad${remaining===1?'':'es'}.`,true);
+  }
+}
+
+function triggerDefeat(txt,reason){
+  document.getElementById('defeat-txt').textContent=txt;
+  document.getElementById('defeat-reason').textContent='CAUSA: '+reason;
+  document.getElementById('defeat').classList.add('show');
+}
+
+// ════════════════════════════════════════════════════
+//  MECHANICS
+// ════════════════════════════════════════════════════
+
+// ── MAPA ──
+function selectZone(z){
+  if(G.mapDone)return;
+  G.mapDone=true;
+
+  const cfg={
+    A:{sx:72,sy:52,sw:56,sh:56,tx:100,ty:48},
+    B:{sx:187,sy:49,sw:56,sh:56,tx:215,ty:45},
+    C:{sx:297,sy:53,sw:56,sh:56,tx:325,ty:49},
+  }[z];
+  const sel=document.getElementById('map-sel'),st=document.getElementById('map-sel-txt');
+  sel.setAttribute('x',cfg.sx);sel.setAttribute('y',cfg.sy);
+  sel.setAttribute('width',cfg.sw);sel.setAttribute('height',cfg.sh);
+  sel.setAttribute('opacity','1');
+  st.setAttribute('x',cfg.tx);st.setAttribute('y',cfg.ty);st.setAttribute('opacity','1');
+
+  if(z==='A'){
+    // CORRECTO — Zona Alfa es el objetivo (noroeste, Panzer)
+    completeObj('map','ck-map','obj-map');
+    narrate('⚑ Zona ALFA marcada. Los rastros de aceite de Panzer y la ruta de salida noroeste confirman: el convoy enemigo opera desde esta posición. Bien hecho.',false);
+  } else if(z==='B'){
+    // TRAMPA — Zona Beta tiene convoyes aliados
+    G.mapDone=false; // Permitir reintentar si no muere
+    addStrike(
+      'Zona BETA contiene convoyes de suministro aliados. El ataque de artillería alertó a las tropas enemigas.',
+      'Ordenó artillería sobre posición aliada. El enemigo fue alertado por las comunicaciones interceptadas.'
+    );
+  } else {
+    // TRAMPA — Zona Gamma es área de evacuación civil
+    G.mapDone=false;
+    addStrike(
+      'Zona GAMMA es corredor de evacuación civil. El operativo expuso la red de inteligencia.',
+      'Señaló zona de civiles como objetivo militar. La operación quedó expuesta.'
+    );
+  }
+}
+
+// ── FOTO ──
+function markSus(id){
+  if(G.photoDone)return;
+  G.photoDone=true;
+
+  const pos={'1':{x:50,y:44,w:48,h:84,cx:74},'2':{x:102,y:40,w:48,h:88,cx:126},'3':{x:154,y:48,w:46,h:80,cx:177}}[id];
+  const m=document.getElementById('sus-mark'),mt=document.getElementById('sus-mark-txt');
+  m.setAttribute('x',pos.x);m.setAttribute('y',pos.y);m.setAttribute('width',pos.w);m.setAttribute('height',pos.h);m.setAttribute('opacity','1');
+  mt.setAttribute('x',pos.cx);mt.setAttribute('y',pos.y-4);mt.setAttribute('opacity','1');
+
+  if(id==='2'){
+    // CORRECTO — SARG_M tiene cicatriz y uniforme aliado falso
+    completeObj('photo','ck-photo','obj-photo');
+    narrate('⚑ Sospechoso identificado: SARG_M. Uniforme aliado con placa invertida. Cicatriz en mandíbula derecha coincide con descripción del informe. Identidad del agente doble confirmada.',false);
+  } else if(id==='1'){
+    // TRAMPA — HERR_W es civil alemán sin conexión operativa
+    G.photoDone=false;
+    addStrike(
+      'HERR_W es un civil alemán sin conexión operativa. El agente doble real fue alertado.',
+      'Identificó civil inocente como agente doble. SARG_M escapó del perímetro.'
+    );
+  } else {
+    // TRAMPA — KPTN_F es oficial enemigo ya capturado
+    G.photoDone=false;
+    addStrike(
+      'KPTN_F ya fue capturado el 9 de junio. Este individuo es un señuelo.',
+      'El agente doble real (SARG_M) no fue identificado a tiempo y escapó.'
+    );
+  }
+}
+
+// ── RADIO ──
+function adjFreq(d){
+  G.freq=Math.round(Math.max(130,Math.min(160,G.freq+d))*10)/10;
+  document.getElementById('freq-disp').textContent=G.freq.toFixed(1);
+  updateSignal();
+}
+
+function updateSignal(){
+  const diff=Math.abs(G.freq-G.freqTarget);
+  const str=Math.max(0,1-diff/4);
+  document.querySelectorAll('.r-bar').forEach(b=>{
+    const h=diff<0.2?Math.round(8+Math.random()*28):Math.round(3+Math.random()*str*22);
+    b.style.height=h+'px'; b.style.opacity=(0.35+str*0.65).toFixed(2);
+  });
+  const msg=document.getElementById('r-msg');
+  if(diff<0.15){
+    msg.textContent='◉ SEÑAL CAPTURADA — MENSAJE ENTRANTE';
+    msg.style.color='var(--gg)';
+    completeObj('radio','ck-radio','obj-radio');
+    if(!G.freqDecoded){
+      G.freqDecoded=true;
+      narrate('◉ Frecuencia 144.5 capturada: "RABE confirma. Ataque retrasado 12 horas. Zona GAMMA. Evacuad antes del amanecer." El agente doble coordina con el enemigo desde dentro.',false);
+    }
+  } else if(diff<0.8){
+    msg.textContent='~ INTERFERENCIA — AJUSTE FINO...';
+    msg.style.color='var(--am)';
+    // Pista adicional cuando está cerca
+    if(!G.freqDecoded && diff<0.5){
+      toast('Casi... ajuste en décimas de MHz');
+    }
+  } else if(diff<1.5){
+    msg.textContent='~ ESTÁTICO — SEÑAL DÉBIL';
+    msg.style.color='#666';
+  } else {
+    msg.textContent='— ESTÁTICO —';
+    msg.style.color='#555';
+  }
+}
+
+function startSignalNoise(){
+  setInterval(()=>{
+    // Solo aplicar ruido visual fuerte si la diferencia es grande (> 1.5)
+    if(Math.abs(G.freq-G.freqTarget)>1.5){
+      document.querySelectorAll('.r-bar').forEach(b=>{ 
+        b.style.height=Math.round(3+Math.random()*10)+'px'; 
+        b.style.opacity='.28'; 
+      });
+    }
+    // Si la diferencia está entre 0.15 y 1.5, dejamos que updateSignal maneje la visualización
+  },140);
+}
+
+// ── CARPETA ──
+function openFolder(){
+  if(G.obj.folder)return;
+
+  // Verificar si el jugador abrió la carpeta antes de identificar al sospechoso
+  if(!G.obj.photo){
+    // Penalización: abrir la carpeta prematuramente compromete la red
+    addStrike(
+      'Apertura prematura de la carpeta: la red de agentes activos fue comprometida.',
+      'La carpeta fue abierta antes de confirmar la identidad del doble. Los agentes activos quedaron expuestos.'
+    );
+    // Dar pista aunque penalice
+    narrate('⚠ La etiqueta advertía: abrir sólo DESPUÉS de confirmar identidad del doble. Algunos nombres de la red fueron vistos por ojos equivocados.',true);
+    return;
+  }
+
+  document.getElementById('folder-body').innerHTML=
+    '<span style="color:#5a4a10;font-size:.82rem;">AGENTE DOBLE — CÓDIGO: <b>RABE</b><br>ORIGEN: Berlín, 1912<br>ACTIVO DESDE: Enero 1943<br>ALIAS EN CAMPO: SARG_M<br><br><span style="color:var(--rs);">⚑ CAPTURAR O NEUTRALIZAR</span></span>';
+  completeObj('folder','ck-folder','obj-folder');
+  narrate('✦ Carpeta abierta. Nombre en clave: RABE. Alias de campo: SARG_M. Ha operado dentro de la organización desde enero de 1943. Todos los reportes previos deben revisarse retroactivamente.',false);
+}
+
+function completeObj(key,ckId,itemId){
+  if(G.obj[key])return;
+  G.obj[key]=true;
+  const ck=document.getElementById(ckId); if(ck){ck.textContent='✓';ck.classList.add('done');}
+  const item=document.getElementById(itemId); if(item)item.classList.add('done-i');
+  if(Object.values(G.obj).every(Boolean)) setTimeout(()=>document.getElementById('win').classList.add('show'),1800);
+}
+
+// ════════════════════════════════════════════════════
+//  RADAR
+// ════════════════════════════════════════════════════
+function startRadar(){
+  const sw=document.getElementById('r-sweep'),b1=document.getElementById('r-blip1'),b2=document.getElementById('r-blip2');
+  (function tick(){
+    G.radarAngle=(G.radarAngle+1.8)%360;
+    const r=(G.radarAngle-90)*Math.PI/180;
+    sw.setAttribute('x2',(80+70*Math.cos(r)).toFixed(1));
+    sw.setAttribute('y2',(80+70*Math.sin(r)).toFixed(1));
+    const a1=Math.atan2(55-80,110-80)*180/Math.PI+90;
+    const d1=((G.radarAngle-(a1+360))%360+360)%360;
+    b1.style.opacity=d1<28?Math.max(0,1-d1/28).toFixed(2):'0';
+    const a2=Math.atan2(100-80,55-80)*180/Math.PI+90;
+    const d2=((G.radarAngle-(a2+360))%360+360)%360;
+    b2.style.opacity=d2<28?Math.max(0,1-d2/28).toFixed(2):'0';
+    requestAnimationFrame(tick);
+  })();
+}
+
+// ════════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════════
+function narrate(txt,isWarn){
+  const el=document.getElementById('narrative');
+  const label=document.getElementById('nar-label');
+  const textEl=document.getElementById('nar-text');
+  textEl.textContent=txt;
+  if(isWarn){
+    el.classList.add('warn');
+    label.textContent='⚠ ALERTA';
+  } else {
+    el.classList.remove('warn');
+    label.textContent='◈ INTELIGENCIA';
+  }
+  el.classList.add('show');
+  if(G.narTimer)clearTimeout(G.narTimer);
+  G.narTimer=setTimeout(()=>el.classList.remove('show'),9000);
+}
+function toast(txt){
+  const el=document.getElementById('g-toast');
+  el.textContent=txt; el.classList.add('show');
+  if(G.toastTimer)clearTimeout(G.toastTimer);
+  G.toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+</script>
+</body>
+</html>
